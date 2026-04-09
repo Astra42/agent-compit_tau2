@@ -1,0 +1,43 @@
+{
+  manifest_version: "0.1.0",
+  
+  metadata: {
+    name: "Astra42 Tau2 Agent",
+    description: "Purple agent for the Tau2 airline benchmark using OpenRouter."
+  },
+
+  // Указываем, какие ключи должен запросить сайт у пользователя
+  config_schema: {
+    type: "object",
+    properties: {
+      openrouter_api_key: { type: "string", secret: true },
+    },
+    required: ["openrouter_api_key"],
+    additionalProperties: false,
+  },
+
+  // Конфигурация запуска твоего Docker контейнера
+  program: {
+    image: "ghcr.io/astra42/tau2-agent:latest",
+    
+    // Платформа требует явный entrypoint (массив строк)
+    entrypoint: ["uv", "run", "scenarios/tau2/agent/src/server.py", "--host", "0.0.0.0"],
+    
+    // Передаем токен в контейнер как переменную окружения
+    env: {
+      OPENROUTER_API_KEY: "${config.openrouter_api_key}",
+    },
+
+    network: {
+      endpoints: [
+        { name: "a2a_endpoint", port: 9019 },
+      ],
+    },
+  },
+
+  provides: {
+    a2a: { kind: "a2a", endpoint: "a2a_endpoint" },
+  },
+
+  exports: { a2a: "a2a" },
+}

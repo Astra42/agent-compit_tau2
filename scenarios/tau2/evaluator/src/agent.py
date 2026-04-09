@@ -14,7 +14,7 @@ from a2a.utils import get_message_text, new_agent_text_message
 
 from messenger import Messenger
 
-from tau2.agent.base import BaseAgent, ValidAgentInputMessage
+from tau2.agent.base_agent import HalfDuplexAgent, ValidAgentInputMessage
 from tau2.agent.llm_agent import LLMAgentState
 from tau2.data_model.message import (
     AssistantMessage,
@@ -74,7 +74,7 @@ def extract_text_from_message(message: MultiToolMessage | UserMessage | ToolMess
     return str(message.content)
 
 
-class RemoteA2AAgent(BaseAgent):
+class RemoteA2AAgent(HalfDuplexAgent):
     def __init__(
         self,
         *,
@@ -83,8 +83,7 @@ class RemoteA2AAgent(BaseAgent):
         messenger: Messenger,
         agent_url: str,
     ):
-        self.tools = tools
-        self.domain_policy = domain_policy
+        super().__init__(tools=tools, domain_policy=domain_policy)
         self.messenger = messenger
         self.agent_url = agent_url
         self._is_first_message = True

@@ -1,10 +1,13 @@
 import argparse
 import asyncio
 import socket
-import os, sys, time, subprocess, shlex, signal
+import os, sys, time, subprocess, shlex, signal, shutil
 from pathlib import Path
 from urllib.parse import urlparse
-import tomllib
+try:
+    import tomllib
+except ModuleNotFoundError:
+    import tomli as tomllib
 import httpx
 from dotenv import load_dotenv
 
@@ -154,8 +157,11 @@ def main():
         # start participant agents
         for p in cfg["participants"]:
             cmd_args = shlex.split(p.get("cmd", ""))
+            if cmd_args and cmd_args[0] == "python":
+                cmd_args[0] = str(Path(sys.executable).parent / "python.exe")
             if cmd_args:
                 print(f"Starting {p['role']} at {p['host']}:{p['port']}")
+                print(f"DEBUG: Popen cmd={cmd_args}, python={shutil.which('python')}, env PATH={base_env['PATH']}")
                 procs.append(subprocess.Popen(
                     cmd_args,
                     env=base_env,
@@ -166,6 +172,8 @@ def main():
 
         # start host
         green_cmd_args = shlex.split(cfg["green_agent"].get("cmd", ""))
+        if green_cmd_args and green_cmd_args[0] == "python":
+            green_cmd_args[0] = str(Path(sys.executable).parent / "python.exe")
         if green_cmd_args:
             print(f"Starting green agent at {cfg['green_agent']['host']}:{cfg['green_agent']['port']}")
             procs.append(subprocess.Popen(
@@ -208,14 +216,14 @@ def main():
         for p in procs:
             if p.poll() is None:
                 try:
-                    os.killpg(p.pid, signal.SIGTERM)
+                    p.terminate()
                 except ProcessLookupError:
                     pass
         time.sleep(1)
         for p in procs:
             if p.poll() is None:
                 try:
-                    os.killpg(p.pid, signal.SIGKILL)
+                    p.kill()
                 except ProcessLookupError:
                     pass
 

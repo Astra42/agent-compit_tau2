@@ -1,5 +1,10 @@
 import argparse
 import os
+import sys
+from pathlib import Path
+
+# Add tau2-bench/src to sys.path
+sys.path.insert(0, str(Path(__file__).parent.parent.parent / "tau2-bench" / "src"))
 
 import uvicorn
 from a2a.server.apps import A2AStarletteApplication
@@ -16,10 +21,10 @@ from executor import Executor
 
 def main():
     parser = argparse.ArgumentParser(description="Run the tau2 agent (purple agent).")
-    parser.add_argument("--host", type=str, default="127.0.0.1", help="Host to bind the server")
+    parser.add_argument("--host", type=str, default="0.0.0.0", help="Host to bind the server")
     parser.add_argument("--port", type=int, default=9019, help="Port to bind the server")
     parser.add_argument("--card-url", type=str, help="URL to advertise in the agent card")
-    parser.add_argument("--agent-llm", type=str, default="openai/gpt-4.1", help="LLM model to use")
+    parser.add_argument("--agent-llm", type=str, default="nvidia/nemotron-3-super-120b-a12b:free", help="LLM model to use")
     args = parser.parse_args()
 
     os.environ.setdefault("TAU2_AGENT_LLM", args.agent_llm)

@@ -7,9 +7,10 @@ name = "agentbeats-tutorial"
 version = "0.1.0"
 description = "Agentbeats Tutorial"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.12,<3.14"
 dependencies = [
     "a2a-sdk[http-server]>=0.3.20",
+    "anthropic>=0.89.0",
     "httpx>=0.28.1",
     "pydantic>=2.11.9",
     "python-dotenv>=1.1.1",
@@ -25,7 +26,7 @@ tau2-agent = [
 ]
 tau2-evaluator = [
     "nest-asyncio>=1.6.0",
-    "tau2 @ git+https://github.com/sierra-research/tau2-bench.git",
+    "tau2 @ git+https://github.com/sierra-research/tau2-bench.git@v1.0.0",
 ]
 
 [project.scripts]
